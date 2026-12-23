@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FresherFit</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<nav class="side noprint"><b>FresherFit</b><a href="#profile">My profile</a><a href="#how">How it works</a><a href="#roles">Explore roles</a></nav>
+<header class="hero"><h1>Which job fits you?</h1><p>Type your skills and watch your role match change live.</p></header>
+<main class="wrap" id="profile">
+<form class="card" method="post" action="/result">
+<b>Profile completed: <span id="done">0%</span></b><div class="bar"><i id="fill"></i></div>
+<div class="pair">
+<label>Full name<input name="name" required></label>
+<label>Email<input name="email" type="email" required></label>
+<label>Phone<input name="phone" required></label>
+<label>City<input name="city"></label>
+</div>
+<label>LinkedIn or GitHub links<input name="links"></label>
+<label>Skills, separated by commas<textarea id="skills" name="skills" required placeholder="Excel, SQL, Python"></textarea></label>
+<div>Tap to add:<br>
+{% for x in ["Excel","SQL","Python","Power BI","HTML","CSS","JavaScript","Git","Communication","Windows"] %}<button type="button" class="pick">{{ x }}</button>{% endfor %}</div>
+<label>Education<textarea name="degree" required placeholder="BCA, University name, 2025, CGPA"></textarea></label>
+<label>Experience or internships, one point per line<textarea name="experience"></textarea></label>
+<label>Projects, one per line<textarea name="projects"></textarea></label>
+<button>Show my roles and resume</button>
+</form>
+<aside class="card live"><h2>Your live match</h2><div id="meter" aria-live="polite"></div></aside>
+</main>
+<section class="section" id="how"><h2>How it works</h2><div class="grid">
+<div class="card"><span class="num">1</span><h3>Add your skills</h3><p>Type them or tap the buttons.</p></div>
+<div class="card"><span class="num">2</span><h3>See your fit</h3><p>Compare five fresher roles side by side.</p></div>
+<div class="card"><span class="num">3</span><h3>Get your resume</h3><p>Save a clean PDF and follow your learning plan.</p></div>
+</div></section>
+<section class="section" id="roles"><h2>Explore roles</h2><div class="grid">
+{% for title, r in roles.items() %}<div class="card"><h3>{{ title }}</h3>{% for x in r.core %}<span class="chip">{{ x }}</span>{% endfor %}</div>{% endfor %}
+</div></section>
+<script>
+const roles = {{ roles|tojson }}, aliases = {{ aliases|tojson }};
+const box = document.getElementById("skills"), meter = document.getElementById("meter");
+function update() {
+  const mine = new Set(box.value.split(/[,\n]/).map(s => s.trim().toLowerCase()).map(s => aliases[s] || s));
+  const has = s => mine.has(s.toLowerCase());
+  meter.innerHTML = Object.entries(roles).map(([title, r]) => {
+    const points = 2 * r.core.filter(has).length + r.extra.filter(has).length;
+    return [title, Math.round(100 * points / (2 * r.core.length + r.extra.length))];
+  }).sort((a, b) => b[1] - a[1]).map(([t, p]) =>
+    `<div>${t} <b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`).join("");
+}
+box.addEventListener("input", update);
+window.addEventListener("pageshow", update);
+
+const form = document.querySelector("form");
+function progress() {
+  const f = [...form.querySelectorAll("input,textarea")];
+  const p = Math.round(100 * f.filter(x => x.value.trim()).length / f.length) + "%";
+  document.getElementById("done").textContent = p;
+  document.getElementById("fill").style.width = p;
+}
+form.addEventListener("input", progress);
+window.addEventListener("pageshow", progress);
+document.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+  const list = box.value.split(",").map(s => s.trim()).filter(Boolean);
+  if (!list.some(s => s.toLowerCase() === b.textContent.toLowerCase())) list.push(b.textContent);
+  box.value = list.join(", ");
+  update(); progress();
+});
+</script>
+</body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ d.name }} - {{ role }}</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<nav class="side noprint"><b>FresherFit</b><a href="#matches">My matches</a><a href="#resume">My resume</a><a href="/">Edit profile</a></nav>
+<header class="hero noprint"><h1>Your best roles</h1><p>Hover over a card, then pick the resume you want.</p></header>
+<section class="noprint">
+<div class="roles" id="matches">
+{% for m in matches %}
+<div class="card {{ 'active' if m.title == role }}">
+<div class="ring" style="--p:{{ m.score }}"><b>{{ m.score }}%</b></div>
+<h2>{{ m.title }}</h2>
+<p>You have<br>{% for x in m.have %}<span class="chip">{{ x }}</span>{% else %}None yet{% endfor %}</p>
+<p>Learn next<br>{% for x in m.missing[:3] %}<span class="chip miss">{{ x }}</span>{% else %}Nothing on this list{% endfor %}</p>
+<form method="post" action="/result">
+{% for k, v in d.items() %}<textarea name="{{ k }}" hidden>{{ v }}</textarea>{% endfor %}
+<button name="role" value="{{ m.title }}">Make this resume</button>
+</form></div>
+{% endfor %}
+</div>
+{% for m in matches if m.title == role %}{% if m.missing %}
+<div class="section"><div class="card plan"><h2>Your learning plan for {{ role }}</h2><ol>
+{% for x in m.missing[:4] %}<li><b>Step {{ loop.index }}: {{ x }}.</b> Learn the basics, build one small project, then add it to your resume.</li>{% endfor %}
+</ol></div></div>{% endif %}{% endfor %}
+<p class="tools"><button onclick="print()">Save resume as PDF</button><a href="/">Start again</a></p>
+</section>
+<article id="resume">
+<h1>{{ d.name }}</h1>
+<p>{{ [d.email, d.phone, d.city, d.links]|select|join(" | ") }}</p>
+<h3>Target role</h3><p>{{ role }}</p>
+<h3>Skills</h3><p>{{ skills|join(", ") }}</p>
+{% if experience %}<h3>Experience</h3><ul>{% for x in experience %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+{% if projects %}<h3>Projects</h3><ul>{% for x in projects %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+<h3>Education</h3><p style="white-space:pre-line">{{ d.degree }}</p>
+</article>
+</body></html>

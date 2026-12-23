@@ -1,0 +1,7 @@
+{
+  "MIS Executive": {"core": ["Excel", "Google Sheets", "SQL"], "extra": ["Power BI", "Apps Script", "VBA", "Power Query"]},
+  "Data Analyst": {"core": ["SQL", "Excel", "Python", "Power BI"], "extra": ["Statistics", "Pandas", "Tableau"]},
+  "Web Developer": {"core": ["HTML", "CSS", "JavaScript", "Git"], "extra": ["React", "SQL", "WordPress"]},
+  "Python Developer": {"core": ["Python", "SQL", "Git"], "extra": ["Flask", "Django", "REST API"]},
+  "Technical Support": {"core": ["Troubleshooting", "Windows", "Networking"], "extra": ["Linux", "Ticketing", "Communication"]}
+}
